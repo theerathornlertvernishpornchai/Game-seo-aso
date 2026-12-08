@@ -1,35 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrandMark, Icon } from "@/components/icons";
+import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "PLAYROOM | ข่าวเกมและเกมเล่นบนเว็บ", template: "%s | PLAYROOM" },
-  description: "อ่านข่าวเกมเข้าใหม่และบทความแนะนำ แล้วลองเล่นเกมบนคอมพิวเตอร์หรือมือถือได้ทันที",
+  metadataBase: new URL(siteUrl),
+  applicationName: siteName,
+  title: { default: `${siteName} | ข่าวเกมและทดลองเล่นบนเว็บ`, template: `%s | ${siteName}` },
+  description: siteDescription,
   openGraph: {
-    title: "PLAYROOM | ข่าวเกมและเกมเล่นบนเว็บ",
-    description: "อ่านข่าวเกมเข้าใหม่และลองเล่นได้ทันที",
+    siteName,
+    title: `${siteName} | ข่าวเกมและทดลองเล่นบนเว็บ`,
+    description: siteDescription,
     type: "website",
     locale: "th_TH",
+    images: [socialImage],
   },
+  twitter: { card: "summary_large_image", title: siteName, description: siteDescription, images: [socialImage.url] },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="th">
       <body>
+        <a className="skip-link" href="#main-content">ข้ามไปเนื้อหา</a>
         <header className="site-header">
-          <Link className="brand" href="/" aria-label="PLAYROOM หน้าแรก">
-            <span className="brand-mark">PR</span><span>PLAYROOM</span>
+          <Link className="brand" href="/" aria-label={`${siteName} หน้าแรก`}>
+            <BrandMark /><span>{siteName}</span>
           </Link>
           <nav aria-label="เมนูหลัก">
-            <Link className="header-cta" href="/news">ข่าวเกม <span aria-hidden="true">→</span></Link>
+            <Link className="header-cta" href="/news">ข่าวเกม <Icon name="forward" /></Link>
           </nav>
         </header>
         {children}
         <footer className="site-footer">
-          <Link className="brand footer-brand" href="/"><span className="brand-mark">PR</span><span>PLAYROOM</span></Link>
-          <p>ข่าวเกมและอัปเดตเกมใหม่</p>
-          <span className="footer-note">© PLAYROOM</span>
+          <Link className="brand footer-brand" href="/"><BrandMark /><span>{siteName}</span></Link>
+          <Link href="/news">ข่าวเกมทั้งหมด</Link>
+          <small>© {siteName}</small>
         </footer>
       </body>
     </html>

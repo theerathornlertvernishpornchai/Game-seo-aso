@@ -1,8 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Icon } from "@/components/icons";
 import { getGame, installedGamePath } from "@/lib/games";
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const game = await getGame((await params).slug);
+  return {
+    title: game ? `ทดลองเล่น ${game.title}` : "ทดลองเล่นเกม",
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function PlayPage({ params }: PageProps) {
   const { slug } = await params;
@@ -11,18 +21,17 @@ export default async function PlayPage({ params }: PageProps) {
   const gameSrc = installedGamePath(game);
   if (!gameSrc) {
     return (
-      <main className="play-waiting">
-        <div className="waiting-card"><span className="eyebrow">PLAYROOM / SYNC</span><h1>{game.title}</h1><p>เกมยังไม่ถูกซิงก์ลงเครื่องนี้</p><code>npm run sync:games</code><Link href={`/games/${game.slug}`}>กลับไปหน้ารายละเอียด</Link></div>
+      <main id="main-content" className="play-waiting">
+        <div className="waiting-card"><h1>{game.title}</h1><p>เกมยังเปิดเล่นไม่ได้ในตอนนี้</p><Link href={`/games/${game.slug}`} className="news-more"><Icon name="back" /> กลับไปหน้ารายละเอียด</Link></div>
       </main>
     );
   }
 
   return (
-    <main className="play-page">
-      <header className="play-toolbar">
-        <Link className="play-brand" href="/" aria-label="กลับหน้าแรก"><span>PR</span> PLAYROOM</Link>
-        <div className="play-title"><span className="live-dot" />{game.title}</div>
-        <Link className="play-close" href={`/games/${game.slug}`}>ปิดเกม</Link>
+    <main id="main-content" className="play-page">
+      <header className="page-width play-toolbar">
+        <h1>{game.title}</h1>
+        <Link className="play-close" href={`/games/${game.slug}`}><Icon name="close" /> ปิดเกม</Link>
       </header>
       <div className="play-stage">
         <iframe
@@ -34,7 +43,6 @@ export default async function PlayPage({ params }: PageProps) {
           sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups"
         />
       </div>
-      <footer className="play-footer"><span>GAME VERSION {game.version.version}</span><span>กด ESC เพื่อออกจากโหมดเต็มจอ</span></footer>
     </main>
   );
 }

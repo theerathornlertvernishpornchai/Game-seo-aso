@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Icon } from "@/components/icons";
 import { getGame, installedGamePath } from "@/lib/games";
 import { getGameNews } from "@/lib/news";
+import { siteName, socialImage } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -10,10 +12,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const game = await getGame(slug);
   if (!game) return { title: "ไม่พบเกม" };
+  const description = game.description || `ดูข้อมูลและทดลองเล่น ${game.title} บนเว็บ`;
+  const url = `/games/${game.slug}`;
   return {
-    title: `${game.title} | PLAYROOM`,
-    description: game.description || `เล่น ${game.title} บนเว็บได้ทันที`,
-    openGraph: { title: game.title, description: game.description || "เล่นเกมบนเว็บได้ทันที" },
+    title: game.title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title: game.title, description, url, siteName, locale: "th_TH", type: "website", images: [socialImage] },
   };
 }
 
@@ -25,18 +30,17 @@ export default async function GameDetail({ params }: PageProps) {
   const relatedArticles = (await getGameNews({ game: game.slug, limit: 3 }))?.articles ?? [];
 
   return (
-    <main className="detail-page">
-      <div className="detail-topline"><Link className="back-link" href="/news">กลับไปหน้าข่าว</Link><span>GAME / {game.category?.name || "ARCADE"}</span></div>
+    <main id="main-content" className="page-width content-shell detail-page">
+      <div className="breadcrumbs"><Link href="/news"><Icon name="back" /> ข่าวเกม</Link></div>
       <div className="detail-heading">
         <div>
-          <p className="eyebrow">เกมที่เผยแพร่แล้ว <span className="live-dot" /></p>
           <h1>{game.title}</h1>
           <p className="detail-description">{game.description || "เกมเบราว์เซอร์ เล่นได้ทันที"}</p>
           <div className="tag-list">{(game.tags || []).map((tag) => <span key={tag}>{tag}</span>)}</div>
         </div>
         <div className="detail-cta">
           <span>เวอร์ชัน {game.version.version}</span>
-          {gameSrc ? <Link className="button button-lime" href={`/play/${game.slug}`}>เล่นเกม <span aria-hidden="true">＋</span></Link> : <span className="sync-pending">เกมกำลังเตรียมไฟล์</span>}
+          {gameSrc ? <Link className="button button-lime" href={`/play/${game.slug}`}><Icon name="play" /> ทดลองเล่น</Link> : <span>เกมกำลังเตรียมไฟล์</span>}
         </div>
       </div>
 
@@ -52,7 +56,7 @@ export default async function GameDetail({ params }: PageProps) {
             sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups"
           />
         ) : (
-          <div className="frame-placeholder"><span>◌</span><h2>กำลังเตรียมเกม</h2><p>รัน <code>npm run sync:games</code> ในโฟลเดอร์ portal เพื่อดึงไฟล์เกม</p></div>
+          <div className="frame-placeholder"><h2>กำลังเตรียมเกม</h2><p>กลับมาลองเล่นใหม่ภายหลัง</p></div>
         )}
       </div>
 
@@ -66,7 +70,7 @@ export default async function GameDetail({ params }: PageProps) {
           </ul>
         </section>
       )}
-      <div className="detail-footer"><Link href="/news">ดูข่าวเกมทั้งหมด</Link></div>
+      <div className="detail-footer"><Link className="news-more" href="/news">ดูข่าวเกมทั้งหมด <Icon name="forward" /></Link></div>
     </main>
   );
 }

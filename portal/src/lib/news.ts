@@ -10,6 +10,7 @@ export type NewsArticle = {
   summary: string;
   body: string;
   publishedAt: string;
+  updatedAt: string;
   gameSlug: string;
   gameTitle: string;
   cover: NewsImage | null;
@@ -63,6 +64,7 @@ function parseArticle(value: unknown): NewsArticle | null {
 
   return {
     id, title, body, publishedAt,
+    updatedAt: typeof value.updated_at === "string" && Number.isFinite(Date.parse(value.updated_at)) ? value.updated_at : publishedAt,
     summary: typeof summary === "string" ? summary : "",
     gameSlug: game.slug,
     gameTitle: game.title,
