@@ -1,0 +1,15 @@
+[Unit]
+Description=Sync published PLAYROOM games from News Intake
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=playroom
+Group=playroom
+WorkingDirectory=/var/www/playroom/current
+EnvironmentFile=/etc/playroom/portal.env
+ExecStart=/usr/bin/node scripts/sync-games.mjs
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true

@@ -1,0 +1,92 @@
+name: PLAYROOM CI/CD
+
+on:
+  push:
+    branches: [main, feature/game-portal]
+    paths:
+      - "portal/**"
+      - ".github/workflows/playroom.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "portal/**"
+      - ".github/workflows/playroom.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playroom-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Build standalone app
+        env:
+          GAMES_ORIGIN: https://games.galaxsys.asia
+        run: |
+          npm run build
+          mkdir -p .deploy/.next .deploy/public .deploy/scripts .deploy/node_modules
+          cp -a .next/standalone/. .deploy/
+          cp -a .next/static .deploy/.next/static
+          cp -a public/. .deploy/public/
+          mkdir -p .deploy/public/games
+          cp scripts/sync-games.mjs .deploy/scripts/sync-games.mjs
+          cp -a node_modules/adm-zip .deploy/node_modules/adm-zip
+          cp -a node_modules/@next/env .deploy/node_modules/@next/env
+          tar -czf playroom.tar.gz -C .deploy .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: playroom-${{ github.sha }}
+          path: portal/playroom.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: playroom-${{ github.sha }}
+          path: dist
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Upload and activate release
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          RELEASE: ${{ github.sha }}
+        run: |
+          test -n "$DEPLOY_HOST"
+          test -n "$DEPLOY_PORT"
+          test -n "$DEPLOY_USER"
+          rsync -az -e "ssh -p $DEPLOY_PORT" dist/playroom.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/var/www/playroom/releases/$RELEASE.tar.gz"
+          ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "set -eu; release=/var/www/playroom/releases/$RELEASE; mkdir -p \"\$release\"; tar -xzf /var/www/playroom/releases/$RELEASE.tar.gz -C \"\$release\"; rm -f /var/www/playroom/releases/$RELEASE.tar.gz; mkdir -p /var/www/playroom/shared/games; rm -rf \"\$release/public/games\"; ln -s /var/www/playroom/shared/games \"\$release/public/games\"; chmod -R g+rwX \"\$release/.next\"; ln -sfn \"\$release\" /var/www/playroom/current; sudo -n /usr/bin/systemctl restart playroom.service"

@@ -1,0 +1,22 @@
+[Unit]
+Description=PLAYROOM Next.js web application
+After=network.target
+
+[Service]
+Type=simple
+User=playroom
+Group=playroom
+WorkingDirectory=/var/www/playroom/current
+EnvironmentFile=/etc/playroom/portal.env
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
