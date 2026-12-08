@@ -10,8 +10,8 @@ WorkingDirectory=/var/www/playroom/current
 EnvironmentFile=/etc/playroom/portal.env
 Environment=NODE_ENV=production
 Environment=HOSTNAME=127.0.0.1
-Environment=PORT=3000
-ExecStart=/usr/bin/node server.js
+Environment=PORT=3101
+ExecStart=/opt/playroom/node-v22/bin/node server.js
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
