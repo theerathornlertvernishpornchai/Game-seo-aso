@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGame, installedGamePath } from "@/lib/games";
+import { newsArticles } from "@/lib/news";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -21,6 +22,7 @@ export default async function GameDetail({ params }: PageProps) {
   const game = await getGame(slug);
   if (!game) notFound();
   const gameSrc = installedGamePath(game);
+  const relatedArticles = newsArticles.filter((article) => article.gameSlug === game.slug);
 
   return (
     <main className="detail-page">
@@ -54,6 +56,16 @@ export default async function GameDetail({ params }: PageProps) {
         )}
       </div>
 
+      {relatedArticles.length > 0 && (
+        <section className="game-related-news" aria-labelledby="game-related-title">
+          <h2 id="game-related-title">อ่านเกี่ยวกับเกมนี้</h2>
+          <ul>
+            {relatedArticles.map((article) => (
+              <li key={article.slug}><Link href={`/news/${article.slug}`}>{article.title}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="detail-footer"><p>เล่นแล้วสนุกไหม? ลองเกมอื่นในคลัง</p><Link href="/#games">ดูเกมทั้งหมด</Link></div>
     </main>
   );

@@ -3,11 +3,11 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "PLAYROOM — เล่นเกมบนเว็บ", template: "%s | PLAYROOM" },
-  description: "รวมเกมเบราว์เซอร์ที่เล่นได้ทันที เลือกเกมแล้วเริ่มสนุกได้บนคอมพิวเตอร์และมือถือ",
+  title: { default: "PLAYROOM | ข่าวเกมและเกมเล่นบนเว็บ", template: "%s | PLAYROOM" },
+  description: "อ่านข่าวเกมเข้าใหม่และบทความแนะนำ แล้วลองเล่นเกมบนคอมพิวเตอร์หรือมือถือได้ทันที",
   openGraph: {
-    title: "PLAYROOM — เล่นเกมบนเว็บ",
-    description: "รวมเกมเบราว์เซอร์ที่เล่นได้ทันที",
+    title: "PLAYROOM | ข่าวเกมและเกมเล่นบนเว็บ",
+    description: "อ่านข่าวเกมเข้าใหม่และลองเล่นได้ทันที",
     type: "website",
     locale: "th_TH",
   },
@@ -22,8 +22,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <span className="brand-mark">PR</span><span>PLAYROOM</span>
           </Link>
           <nav className="site-nav" aria-label="เมนูหลัก">
+            <Link href="/news">ข่าวเกม</Link>
             <Link href="/#games">เกมทั้งหมด</Link>
-            <Link href="/#how-it-works">วิธีเล่น</Link>
           </nav>
           <Link className="header-cta" href="/#games">เริ่มเล่น <span aria-hidden="true">＋</span></Link>
         </header>

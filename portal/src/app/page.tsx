@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { GameLibrary } from "@/components/game-library";
+import { NewsGrid } from "@/components/news-grid";
 import { getPublishedGames, installedGamePath } from "@/lib/games";
+import { newsArticles } from "@/lib/news";
 
 export default async function Home() {
   await connection();
@@ -16,12 +18,10 @@ export default async function Home() {
           <div className="hero-copy">
             <p className="eyebrow"><span className="live-dot" /> GAME PORTAL <span className="eyebrow-divider">/</span> เล่นได้บนเว็บ</p>
             <h1>พักแป๊บ<br />แล้ว <em>ไปเล่น</em></h1>
-            <p className="hero-description">รวมเกมสั้น ๆ ที่เปิดเล่นได้ทันที<br className="desktop-break" /> เลือกเกมที่ชอบ แล้วเริ่มสนุกได้เลย</p>
+            <p className="hero-description">อ่านข่าวเกมเข้าใหม่ แล้วลองเล่นเกมที่สนใจได้ทันทีบนเว็บ</p>
             <div className="hero-actions">
               <Link className="button button-lime" href="#games">เลือกเกม <span aria-hidden="true">＋</span></Link>
-              {featured && installedSlugs.includes(featured.slug) && (
-                <Link className="button button-outline" href={`/play/${featured.slug}`}>เล่นเกมแนะนำ</Link>
-              )}
+              <Link className="button button-outline" href="#latest-news">อ่านข่าวเกม</Link>
             </div>
             <div className="hero-metrics">
               <div><strong>{String(items.length).padStart(2, "0")}</strong><span>เกมที่เผยแพร่</span></div>
@@ -43,10 +43,17 @@ export default async function Home() {
             <div className="hero-sticker sticker-bottom">กดเล่น<br />ได้เลย</div>
           </div>
         </div>
-        <div className="hero-bottomline"><span>เกมดี ๆ ไม่ต้องโหลด</span><span>เลื่อนลงเพื่อเลือกเกม <b>↓</b></span></div>
+        <div className="hero-bottomline"><span>เล่นบนเว็บได้ทันที</span><a href="#latest-news">ข่าวเกมล่าสุด <b aria-hidden="true">↓</b></a></div>
       </section>
 
       <section className="content-shell">
+        <section id="latest-news" className="home-news" aria-labelledby="latest-news-title">
+          <div className="news-heading">
+            <h2 id="latest-news-title">ข่าวเกมล่าสุด</h2>
+            <Link className="news-more" href="/news">ดูข่าวทั้งหมด <span aria-hidden="true">→</span></Link>
+          </div>
+          <NewsGrid articles={newsArticles.slice(0, 3)} />
+        </section>
         {error && <p className="api-notice" role="status">API ยังเชื่อมต่อไม่ได้: {error} ตรวจค่า key และสิทธิ์ consumer แล้วลองใหม่</p>}
         <GameLibrary games={items} installedSlugs={installedSlugs} />
         <section className="how-section" id="how-it-works" aria-labelledby="how-title">
