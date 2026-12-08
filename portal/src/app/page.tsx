@@ -3,11 +3,11 @@ import { connection } from "next/server";
 import { GameLibrary } from "@/components/game-library";
 import { NewsGrid } from "@/components/news-grid";
 import { getPublishedGames, installedGamePath } from "@/lib/games";
-import { newsArticles } from "@/lib/news";
+import { getGameNews } from "@/lib/news";
 
 export default async function Home() {
   await connection();
-  const { items, error } = await getPublishedGames();
+  const [{ items, error }, news] = await Promise.all([getPublishedGames(), getGameNews({ limit: 3 })]);
   const installedSlugs = items.filter((game) => installedGamePath(game)).map((game) => game.slug);
   const featured = items[0];
 
@@ -52,7 +52,9 @@ export default async function Home() {
             <h2 id="latest-news-title">ข่าวเกมล่าสุด</h2>
             <Link className="news-more" href="/news">ดูข่าวทั้งหมด <span aria-hidden="true">→</span></Link>
           </div>
-          <NewsGrid articles={newsArticles.slice(0, 3)} />
+          {news?.articles.length ? <NewsGrid articles={news.articles} /> : (
+            <p className="news-notice">{news ? "ยังไม่มีข่าวเกม" : "โหลดข่าวไม่ได้ในขณะนี้"}</p>
+          )}
         </section>
         {error && <p className="api-notice" role="status">API ยังเชื่อมต่อไม่ได้: {error} ตรวจค่า key และสิทธิ์ consumer แล้วลองใหม่</p>}
         <GameLibrary games={items} installedSlugs={installedSlugs} />

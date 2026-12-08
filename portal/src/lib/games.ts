@@ -24,7 +24,7 @@ export type Game = {
 
 export type GamesResult = { items: Game[]; error?: string };
 
-const baseUrl = () =>
+export const newsIntakeBaseUrl = () =>
   (process.env.NEWS_INTAKE_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
 
 export async function getPublishedGames(): Promise<GamesResult> {
@@ -34,7 +34,7 @@ export async function getPublishedGames(): Promise<GamesResult> {
   try {
     // The consumer key already scopes which categories and published games are visible.
     // Do not add a category query here: the API's category code may differ per consumer.
-    const response = await fetch(`${baseUrl()}/v1/games?limit=100`, {
+    const response = await fetch(`${newsIntakeBaseUrl()}/v1/games?limit=100`, {
       headers: { "X-API-Key": key },
       next: { revalidate: 300 },
     });

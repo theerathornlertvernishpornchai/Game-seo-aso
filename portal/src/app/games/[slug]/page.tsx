@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGame, installedGamePath } from "@/lib/games";
-import { newsArticles } from "@/lib/news";
+import { getGameNews } from "@/lib/news";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -22,7 +22,7 @@ export default async function GameDetail({ params }: PageProps) {
   const game = await getGame(slug);
   if (!game) notFound();
   const gameSrc = installedGamePath(game);
-  const relatedArticles = newsArticles.filter((article) => article.gameSlug === game.slug);
+  const relatedArticles = (await getGameNews({ game: game.slug, limit: 3 }))?.articles ?? [];
 
   return (
     <main className="detail-page">
@@ -61,7 +61,7 @@ export default async function GameDetail({ params }: PageProps) {
           <h2 id="game-related-title">อ่านเกี่ยวกับเกมนี้</h2>
           <ul>
             {relatedArticles.map((article) => (
-              <li key={article.slug}><Link href={`/news/${article.slug}`}>{article.title}</Link></li>
+              <li key={article.id}><Link href={`/news/${article.id}`}>{article.title}</Link></li>
             ))}
           </ul>
         </section>
