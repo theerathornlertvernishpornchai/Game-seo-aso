@@ -57,8 +57,8 @@ export default async function NewsArticlePage({ params }: PageProps) {
           ) : (
             <div>
               <p>เกมนี้ยังเปิดเล่นไม่ได้ในตอนนี้</p>
-              <Link href={game ? `/games/${game.slug}` : "/#games"}>
-                {game ? "ดูรายละเอียดเกม" : "ดูเกมอื่น"}
+              <Link href={game ? `/games/${game.slug}` : "/news"}>
+                {game ? "ดูรายละเอียดเกม" : "ดูข่าวอื่น"}
               </Link>
             </div>
           )}

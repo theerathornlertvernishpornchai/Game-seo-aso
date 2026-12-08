@@ -26,7 +26,7 @@ export default async function GameDetail({ params }: PageProps) {
 
   return (
     <main className="detail-page">
-      <div className="detail-topline"><Link className="back-link" href="/">กลับไปหน้าเกม</Link><span>GAME / {game.category?.name || "ARCADE"}</span></div>
+      <div className="detail-topline"><Link className="back-link" href="/news">กลับไปหน้าข่าว</Link><span>GAME / {game.category?.name || "ARCADE"}</span></div>
       <div className="detail-heading">
         <div>
           <p className="eyebrow">เกมที่เผยแพร่แล้ว <span className="live-dot" /></p>
@@ -66,7 +66,7 @@ export default async function GameDetail({ params }: PageProps) {
           </ul>
         </section>
       )}
-      <div className="detail-footer"><p>เล่นแล้วสนุกไหม? ลองเกมอื่นในคลัง</p><Link href="/#games">ดูเกมทั้งหมด</Link></div>
+      <div className="detail-footer"><Link href="/news">ดูข่าวเกมทั้งหมด</Link></div>
     </main>
   );
 }
