@@ -105,10 +105,15 @@ button { color: inherit; }
 .news-heading h2 { margin: 0; font-size: clamp(29px, 4vw, 44px); }
 .news-more, .game-related-news a { color: #355300; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .news-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
-.news-card { position: relative; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line); border-top: 4px solid #78941c; border-radius: 12px; background: #fff; }
-.news-card h3 { margin: 8px 0; font-size: clamp(19px, 2.5vw, 25px); line-height: 1.45; }
-.news-card > .news-more { display: inline-block; margin-top: 14px; }
-.news-card-cover { display: block; width: 100%; height: 190px; object-fit: cover; object-position: center 38%; border-radius: 6px; background: var(--navy); margin-bottom: 16px; }
+.news-card { display: grid; align-content: start; gap: 18px; padding: clamp(14px, 2vw, 24px); border: 1px solid var(--line); border-top: 4px solid #78941c; border-radius: 12px; background: #fff; }
+.news-card-portrait { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); align-items: start; gap: clamp(14px, 2vw, 24px); }
+.news-card-copy { display: flex; flex-direction: column; min-width: 0; min-height: 100%; }
+.news-card h3 { margin: 8px 0; font-size: clamp(18px, 2vw, 24px); line-height: 1.45; overflow-wrap: anywhere; }
+.news-card-action { margin-top: auto; padding-top: 14px; }
+.news-card-media { position: relative; aspect-ratio: 16 / 9; border: 8px solid transparent; border-radius: 9px; background: radial-gradient(ellipse at 50% 12%, #334958, var(--navy) 75%) border-box; }
+.news-card-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.news-card-portrait .news-card-media { aspect-ratio: 5 / 9; }
+.news-card-portrait .news-card-cover { filter: drop-shadow(0 3px 5px rgb(0 0 0 / 32%)); }
 .news-pagination { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 24px; }
 .news-notice { padding-block: 16px; }
 .news-card p, .news-index > p { margin: 0; color: #4e585b; line-height: 1.7; }
@@ -127,6 +132,8 @@ button { color: inherit; }
 .game-related-news ul { padding-left: 20px; line-height: 1.7; }
 
 @media (max-width: 900px) {
+  .news-grid { grid-template-columns: 1fr; }
+  .news-card-portrait { grid-template-columns: minmax(0, clamp(112px, 30%, 190px)) minmax(0, 1fr); }
   .hero-wrap { padding-top: 35px; }.hero-grid { grid-template-columns: 1fr 1fr; gap: 4%; min-height: 430px; }.hero-art { min-height: 350px; }.hero-copy h1 { font-size: clamp(52px,8vw,74px); }.hero-description { font-size: 15px; }.game-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.how-section { gap: 5%; padding: 38px; }
 }
 @media (max-width: 640px) {
@@ -137,7 +144,11 @@ button { color: inherit; }
 }
 
 @media (max-width: 640px) {
-  .news-grid { grid-template-columns: 1fr; }
   .site-nav { display: flex; gap: 0; font-size: 13px; }
   .site-nav a[href="/#games"] { display: none; }
+}
+
+@media (max-width: 480px) {
+  .news-card-portrait { grid-template-columns: minmax(0, 1fr); }
+  .news-card-portrait .news-card-media { aspect-ratio: auto; height: 248px; }
 }
