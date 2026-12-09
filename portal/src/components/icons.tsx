@@ -3,6 +3,7 @@ const paths = {
   close: "m6 6 12 12M18 6 6 18",
   chevron: "m9 6 6 6-6 6",
   external: "M13 5h6v6m0-6-8 8m7 0v6H5V6h6",
+  eye: "M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
 };
 
 export function Icon({ name }: { name: keyof typeof paths | "forward" | "back" }) {

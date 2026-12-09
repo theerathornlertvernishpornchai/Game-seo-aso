@@ -1,10 +1,18 @@
 import Image from "next/image";
 import { TrackedLink } from "@/components/analytics";
+import { ArticleViews } from "@/components/article-views";
 import { Icon } from "@/components/icons";
 import { trackingEvent } from "@/lib/analytics-server";
+import { readArticleViews } from "@/lib/analytics-store";
 import { formatNewsDate, getArticlePageTitle, type NewsArticle } from "@/lib/news";
 
-export function NewsGrid({ articles, variant = "grid" }: { articles: readonly NewsArticle[]; variant?: "grid" | "rail" }) {
+type Props = {
+  articles: readonly NewsArticle[];
+  variant?: "grid" | "rail";
+  views?: ReadonlyMap<number, number> | null;
+};
+
+export function NewsGrid({ articles, variant = "grid", views = readArticleViews(articles.map(({ id }) => id)) }: Props) {
   const Heading = variant === "rail" ? "h3" : "h2";
   return (
     <div className={variant === "rail" ? "news-rail" : "news-grid"}>
@@ -23,7 +31,10 @@ export function NewsGrid({ articles, variant = "grid" }: { articles: readonly Ne
             )}
             <div className="news-card-copy">
               <Heading id={`headline-${id}`}>{getArticlePageTitle(article)}</Heading>
-              <p className="news-category"><span>{gameTitle}</span><time dateTime={publishedAt}>{formatNewsDate(publishedAt)}</time></p>
+              <p className="news-category">
+                <span>{gameTitle}</span><time dateTime={publishedAt}>{formatNewsDate(publishedAt)}</time>
+                <ArticleViews count={views ? views.get(id) ?? 0 : undefined} />
+              </p>
               {variant === "grid" && summary && <p className="news-card-summary">{summary}</p>}
               <div className="news-card-action">
                 <TrackedLink className="news-more" href={`/news/${id}`} aria-labelledby={`read-${id} headline-${id}`} event={trackingEvent({ kind: "article_click", articleId: id })}>

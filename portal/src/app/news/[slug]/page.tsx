@@ -3,9 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { TrackedLink, VisitTracker } from "@/components/analytics";
+import { ArticleViews } from "@/components/article-views";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { trackingEvent } from "@/lib/analytics-server";
+import { readArticleViews } from "@/lib/analytics-store";
 import { NewsGrid } from "@/components/news-grid";
 import { getGame, installedGamePath } from "@/lib/games";
 import { conciseNewsText, formatNewsDate, getArticlePageTitle, getGameNews, getNewsArticle } from "@/lib/news";
@@ -44,6 +46,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
   const article = await loadArticle({ params });
   const [game, news] = await Promise.all([getGame(article.gameSlug), getGameNews({ limit: 3 })]);
   const otherNews = news?.articles.filter(({ id }) => id !== article.id).slice(0, 2) ?? [];
+  const views = readArticleViews([article.id, ...otherNews.map(({ id }) => id)]);
   const ready = game && Boolean(installedGamePath(game));
   const url = `${siteUrl}/news/${article.id}`;
 
@@ -65,7 +68,10 @@ export default async function NewsArticlePage({ params }: PageProps) {
       </nav>
       <article className="article-layout">
         <header className="article-heading">
-          <p className="news-category">{article.gameTitle} · <time dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time></p>
+          <p className="news-category">
+            <span>{article.gameTitle}</span><time dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
+            <ArticleViews count={views ? views.get(article.id) ?? 0 : undefined} />
+          </p>
           <h1>{article.title}</h1>
           {article.summary && <p className="news-summary">{article.summary}</p>}
         </header>
@@ -104,7 +110,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
       {otherNews.length > 0 && (
         <section className="article-more" aria-labelledby="other-news-title">
           <h2 id="other-news-title">ข่าวเกมอื่น ๆ</h2>
-          <NewsGrid articles={otherNews} variant="rail" />
+          <NewsGrid articles={otherNews} variant="rail" views={views} />
         </section>
       )}
     </main>

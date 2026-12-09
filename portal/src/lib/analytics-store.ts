@@ -20,6 +20,8 @@ function getDatabase() {
         count INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (day, kind, article_id)
       ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS analytics_article_views
+        ON analytics_daily (article_id) WHERE kind = 'article_view';
     `);
   } catch (error) {
     opened.close();
@@ -38,6 +40,24 @@ export function recordEvent(event: AnalyticsEvent) {
     INSERT INTO analytics_daily (day, kind, article_id, count) VALUES (?, ?, ?, 1)
     ON CONFLICT (day, kind, article_id) DO UPDATE SET count = count + 1
   `).run(bangkokDate.format(new Date()), event.kind, event.articleId);
+}
+
+export function readArticleViews(articleIds: readonly number[]): ReadonlyMap<number, number> | null {
+  if (!process.env.ANALYTICS_DB_PATH) return null;
+  if (!articleIds.length) return new Map();
+
+  try {
+    const placeholders = articleIds.map(() => "?").join(", ");
+    const rows = getDatabase().prepare(`
+      SELECT article_id, SUM(count) AS views
+      FROM analytics_daily WHERE kind = 'article_view' AND article_id IN (${placeholders})
+      GROUP BY article_id
+    `).all(...articleIds);
+    return new Map(rows.map((row) => [Number(row.article_id), Number(row.views)]));
+  } catch (error) {
+    console.error("Unable to read public article views", error);
+    return null;
+  }
 }
 
 export function readAnalytics(days: number) {

@@ -3,10 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { TrackedLink } from "@/components/analytics";
+import { ArticleViews } from "@/components/article-views";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { NewsGrid } from "@/components/news-grid";
 import { trackingEvent } from "@/lib/analytics-server";
+import { readArticleViews } from "@/lib/analytics-store";
 import { formatNewsDate, getArticlePageTitle, getGameNews } from "@/lib/news";
 import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
 
@@ -23,6 +25,7 @@ export default async function Home() {
   const news = await getGameNews({ limit: 5 });
   const articles = news?.articles ?? [];
   const [featured, ...latest] = articles;
+  const views = readArticleViews(articles.map(({ id }) => id));
 
   return (
     <main id="main-content" className="page-width newsroom">
@@ -49,8 +52,11 @@ export default async function Home() {
                 <h2 id="lead-title">{getArticlePageTitle(featured)}</h2>
                 {featured.summary && <p className="lead-summary">{featured.summary}</p>}
                 <div className="lead-footer">
-                  <time dateTime={featured.publishedAt}>{formatNewsDate(featured.publishedAt)}</time>
-                  <span>อ่านข่าว <Icon name="forward" /></span>
+                  <div className="lead-meta">
+                    <time dateTime={featured.publishedAt}>{formatNewsDate(featured.publishedAt)}</time>
+                    <ArticleViews count={views ? views.get(featured.id) ?? 0 : undefined} />
+                  </div>
+                  <span className="lead-action">อ่านข่าว <Icon name="forward" /></span>
                 </div>
               </div>
             </TrackedLink>
@@ -58,7 +64,7 @@ export default async function Home() {
           {latest.length > 0 && (
             <section className="latest-rail" aria-labelledby="latest-news-title">
               <h2 id="latest-news-title">ข่าวล่าสุด</h2>
-              <NewsGrid articles={latest} variant="rail" />
+              <NewsGrid articles={latest} variant="rail" views={views} />
             </section>
           )}
         </div>
