@@ -21,6 +21,7 @@ button, input { font: inherit; }
 :focus-visible { outline: 3px solid #43863b; outline-offset: 5px; }
 ::selection { color: var(--forest); background: var(--lime); }
 .icon { width: 1.15em; height: 1.15em; flex: 0 0 auto; }
+.icon-navigation { width: 1.35em; height: 1.35em; }
 .page-width { width: min(calc(100% - 64px), 1232px); margin-inline: auto; }
 .content-shell { padding-block: clamp(52px, 7vw, 94px); }
 .skip-link { position: fixed; z-index: 5; top: 12px; left: 12px; padding: 10px 16px; border-radius: 8px; background: var(--lime); transform: translateY(-150%); }
