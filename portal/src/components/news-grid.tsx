@@ -3,9 +3,10 @@ import Image from "next/image";
 import { Icon } from "@/components/icons";
 import { formatNewsDate, type NewsArticle } from "@/lib/news";
 
-export function NewsGrid({ articles }: { articles: readonly NewsArticle[] }) {
+export function NewsGrid({ articles, variant = "grid" }: { articles: readonly NewsArticle[]; variant?: "grid" | "rail" }) {
+  const Heading = variant === "rail" ? "h3" : "h2";
   return (
-    <div className="news-grid">
+    <div className={variant === "rail" ? "news-rail" : "news-grid"}>
       {articles.map(({ id, cover, gameTitle, title, summary, publishedAt }) => (
         <article className={cover && cover.height > cover.width ? "news-card news-card-portrait" : "news-card"} key={id}>
           {cover && (
@@ -15,8 +16,8 @@ export function NewsGrid({ articles }: { articles: readonly NewsArticle[] }) {
           )}
           <div className="news-card-copy">
             <p className="news-category"><span>{gameTitle}</span><time dateTime={publishedAt}>{formatNewsDate(publishedAt)}</time></p>
-            <h3 id={`headline-${id}`}>{title}</h3>
-            {summary && <p>{summary}</p>}
+            <Heading id={`headline-${id}`}>{title}</Heading>
+            {variant === "grid" && summary && <p>{summary}</p>}
             <div className="news-card-action">
               <Link className="news-more" href={`/news/${id}`} aria-labelledby={`read-${id} headline-${id}`}>
                 <span id={`read-${id}`}>อ่านข่าว</span> <Icon name="forward" />

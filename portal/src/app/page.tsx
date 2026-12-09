@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { NewsGrid } from "@/components/news-grid";
-import { getGameNews } from "@/lib/news";
+import { formatNewsDate, getGameNews } from "@/lib/news";
 import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -18,47 +18,53 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   await connection();
-  const news = await getGameNews({ limit: 4 });
+  const news = await getGameNews({ limit: 5 });
   const articles = news?.articles ?? [];
-  const featured = articles.find((article) => article.cover) ?? articles[0];
-  const supporting = articles.find((article) => article.id !== featured?.id && article.cover);
+  const [featured, ...latest] = articles;
 
   return (
-    <main id="main-content">
+    <main id="main-content" className="page-width newsroom">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: siteName, url: siteUrl, inLanguage: "th" }} />
-      <section className="hero-wrap">
-        <div className={`hero-grid page-width${featured ? "" : " hero-single"}`}>
-          <div className="hero-copy">
-            <h1>ข่าวเกม<br /><em>ที่ลองเล่นได้</em></h1>
-            <p>อ่านเรื่องเกมใหม่และอัปเดตล่าสุด แล้วเปิดเกมที่สนใจจากในบทความ</p>
-            <Link className="button button-lime" href="#latest-news">อ่านข่าวล่าสุด <Icon name="down" /></Link>
-          </div>
-          {featured && (
-            <Link className="spotlight" href={`/news/${featured.id}`}>
+      <header className="newsroom-heading">
+        <div>
+          <h1>ข่าวเกม</h1>
+          <p>เกมใหม่และอัปเดตที่คุณลองเล่นได้จากในบทความ</p>
+        </div>
+        <Link className="news-more" href="/news">ข่าวทั้งหมด <Icon name="forward" /></Link>
+      </header>
+
+      {featured ? (
+        <div className={`newsroom-grid${latest.length ? "" : " newsroom-single"}`} id="latest-news">
+          <article className="lead-story" aria-labelledby="lead-title">
+            <Link className={`lead-link${featured.cover ? "" : " lead-text-only"}`} href={`/news/${featured.id}`}>
               {featured.cover && (
-                <div className="spotlight-art" aria-hidden="true">
-                  {supporting?.cover && <Image className="spotlight-secondary" src={supporting.cover.url} width={supporting.cover.width} height={supporting.cover.height} sizes="160px" alt="" unoptimized />}
-                  <Image className="spotlight-primary" src={featured.cover.url} width={featured.cover.width} height={featured.cover.height} sizes="(max-width: 720px) 152px, 220px" alt="" preload unoptimized />
+                <div className="lead-media">
+                  <Image src={featured.cover.url} width={featured.cover.width} height={featured.cover.height} alt={`ภาพจากเกม ${featured.gameTitle}`} preload unoptimized />
                 </div>
               )}
-              <div className="spotlight-caption">
-                <div><p>ข่าวเด่น</p><strong>{featured.title}</strong></div>
-                <span className="round-icon"><Icon name="forward" /></span>
+              <div className="lead-copy">
+                <p className="lead-label">ข่าวเด่น</p>
+                <h2 id="lead-title">{featured.title}</h2>
+                {featured.summary && <p className="lead-summary">{featured.summary}</p>}
+                <div className="lead-footer">
+                  <time dateTime={featured.publishedAt}>{formatNewsDate(featured.publishedAt)}</time>
+                  <span>อ่านข่าว <Icon name="forward" /></span>
+                </div>
               </div>
             </Link>
+          </article>
+          {latest.length > 0 && (
+            <section className="latest-rail" aria-labelledby="latest-news-title">
+              <h2 id="latest-news-title">ข่าวล่าสุด</h2>
+              <NewsGrid articles={latest} variant="rail" />
+            </section>
           )}
         </div>
-      </section>
-
-      <section id="latest-news" className="page-width content-shell" aria-labelledby="latest-news-title">
-        <div className="news-heading">
-          <h2 id="latest-news-title">ข่าวเกมล่าสุด</h2>
-          <Link className="news-more" href="/news">ดูข่าวทั้งหมด <Icon name="forward" /></Link>
-        </div>
-        {articles.length ? <NewsGrid articles={articles} /> : (
+      ) : (
+        <div id="latest-news">
           <p className="news-notice">{news ? "ยังไม่มีข่าวเกม" : "โหลดข่าวไม่ได้ในขณะนี้"}</p>
-        )}
-      </section>
+        </div>
+      )}
     </main>
   );
 }
