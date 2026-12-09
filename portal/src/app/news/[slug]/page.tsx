@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { TrackedLink, VisitTracker } from "@/components/analytics";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
+import { trackingEvent } from "@/lib/analytics-server";
 import { NewsGrid } from "@/components/news-grid";
 import { getGame, installedGamePath } from "@/lib/games";
 import { conciseNewsText, formatNewsDate, getArticlePageTitle, getGameNews, getNewsArticle } from "@/lib/news";
@@ -47,6 +49,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
 
   return (
     <main id="main-content" className="page-width content-shell news-article">
+      <VisitTracker key={article.id} event={trackingEvent({ kind: "article_view", articleId: article.id })} />
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
         { "@type": "NewsArticle", headline: article.title, description: article.summary || undefined, image: article.cover ? [article.cover.url] : undefined,
           datePublished: article.publishedAt, dateModified: article.updatedAt, url, mainEntityOfPage: url, inLanguage: "th",
@@ -79,9 +82,9 @@ export default async function NewsArticlePage({ params }: PageProps) {
         <section className="news-play" aria-labelledby="news-play-title">
           <h2 id="news-play-title">{article.gameTitle}</h2>
           {ready ? (
-            <Link className="button button-lime" href={`/play/${article.gameSlug}`}>
+            <TrackedLink className="button button-lime" href={`/play/${article.gameSlug}`} event={trackingEvent({ kind: "demo_click", articleId: article.id })}>
               <Icon name="play" /> ทดลองเล่น {article.gameTitle}
-            </Link>
+            </TrackedLink>
           ) : (
             <div>
               <p>เกมนี้ยังเปิดเล่นไม่ได้ในตอนนี้</p>

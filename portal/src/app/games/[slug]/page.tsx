@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TrackedLink } from "@/components/analytics";
 import { Icon } from "@/components/icons";
+import { trackingEvent } from "@/lib/analytics-server";
 import { getGame, installedGamePath } from "@/lib/games";
 import { getGameNews } from "@/lib/news";
 import { siteName, socialImage } from "@/lib/site";
@@ -65,7 +67,7 @@ export default async function GameDetail({ params }: PageProps) {
           <h2 id="game-related-title">อ่านเกี่ยวกับเกมนี้</h2>
           <ul>
             {relatedArticles.map((article) => (
-              <li key={article.id}><Link href={`/news/${article.id}`}>{article.title}</Link></li>
+              <li key={article.id}><TrackedLink href={`/news/${article.id}`} event={trackingEvent({ kind: "article_click", articleId: article.id })}>{article.title}</TrackedLink></li>
             ))}
           </ul>
         </section>

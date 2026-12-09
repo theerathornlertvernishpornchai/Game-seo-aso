@@ -1,6 +1,7 @@
-import Link from "next/link";
 import Image from "next/image";
+import { TrackedLink } from "@/components/analytics";
 import { Icon } from "@/components/icons";
+import { trackingEvent } from "@/lib/analytics-server";
 import { formatNewsDate, getArticlePageTitle, type NewsArticle } from "@/lib/news";
 
 export function NewsGrid({ articles, variant = "grid" }: { articles: readonly NewsArticle[]; variant?: "grid" | "rail" }) {
@@ -25,9 +26,9 @@ export function NewsGrid({ articles, variant = "grid" }: { articles: readonly Ne
               <p className="news-category"><span>{gameTitle}</span><time dateTime={publishedAt}>{formatNewsDate(publishedAt)}</time></p>
               {variant === "grid" && summary && <p className="news-card-summary">{summary}</p>}
               <div className="news-card-action">
-                <Link className="news-more" href={`/news/${id}`} aria-labelledby={`read-${id} headline-${id}`}>
+                <TrackedLink className="news-more" href={`/news/${id}`} aria-labelledby={`read-${id} headline-${id}`} event={trackingEvent({ kind: "article_click", articleId: id })}>
                   <span id={`read-${id}`}>อ่านข่าว</span> <Icon name="forward" />
-                </Link>
+                </TrackedLink>
               </div>
             </div>
           </article>

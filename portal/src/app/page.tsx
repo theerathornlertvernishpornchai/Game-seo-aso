@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import { TrackedLink } from "@/components/analytics";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { NewsGrid } from "@/components/news-grid";
+import { trackingEvent } from "@/lib/analytics-server";
 import { formatNewsDate, getArticlePageTitle, getGameNews } from "@/lib/news";
 import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
 
@@ -36,7 +38,7 @@ export default async function Home() {
       {featured ? (
         <div className={`newsroom-grid${latest.length ? "" : " newsroom-single"}`} id="latest-news">
           <article className="lead-story" aria-labelledby="lead-title">
-            <Link className={`lead-link${featured.cover ? "" : " lead-text-only"}`} href={`/news/${featured.id}`}>
+            <TrackedLink className={`lead-link${featured.cover ? "" : " lead-text-only"}`} href={`/news/${featured.id}`} event={trackingEvent({ kind: "article_click", articleId: featured.id })}>
               {featured.cover && (
                 <div className="lead-media">
                   <Image src={featured.cover.url} width={featured.cover.width} height={featured.cover.height} alt={`ภาพจากเกม ${featured.gameTitle}`} preload unoptimized />
@@ -51,7 +53,7 @@ export default async function Home() {
                   <span>อ่านข่าว <Icon name="forward" /></span>
                 </div>
               </div>
-            </Link>
+            </TrackedLink>
           </article>
           {latest.length > 0 && (
             <section className="latest-rail" aria-labelledby="latest-news-title">

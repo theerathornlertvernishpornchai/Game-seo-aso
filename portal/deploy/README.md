@@ -33,6 +33,12 @@ The deploy account should only be able to write under `/var/www/playroom/release
 6. Add a sudoers rule for `playroom-deploy` that permits only restarting `playroom.service`.
 7. Enable the service and timer, run the first game sync, and confirm the app responds on `127.0.0.1:3101`. Port `3000` is already used by another application on the host.
 
+## Analytics
+
+Install `systemd/playroom-analytics.conf` as `/etc/systemd/system/playroom.service.d/analytics.conf`. Create `/etc/playroom/analytics.env` with mode `0600`, owned by root. Set `ANALYTICS_DB_PATH=/var/lib/playroom-analytics/analytics.sqlite`, `ANALYTICS_EVENT_KEY` to a random secret, and `ANALYTICS_ADMIN_PASSWORD_SHA256` to the lowercase SHA-256 digest of a separate randomly generated password. Reload systemd and restart the service. Visit `/admin` over HTTPS using the username `admin` and the original password.
+
+The SQLite database lives outside the releases and the public game directory. It stores daily counts using Bangkok time. Include it in server backups using SQLite-aware backup tooling. The dashboard counts page opens and clicks, including repeats. It does not identify individual visitors.
+
 ## Domain
 
 Cloudflare reports `galaxsys.asia` as `Active`. DNS-only records are configured: `A` records for `@` and `games` point to the server, and `CNAME www` points to `galaxsys.asia`. After Nginx is ready, issue TLS certificates for `galaxsys.asia`, `www.galaxsys.asia`, and `games.galaxsys.asia`; then Cloudflare proxying can be enabled with strict TLS.
