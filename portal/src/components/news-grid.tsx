@@ -7,13 +7,17 @@ export function NewsGrid({ articles, variant = "grid" }: { articles: readonly Ne
   const Heading = variant === "rail" ? "h3" : "h2";
   return (
     <div className={variant === "rail" ? "news-rail" : "news-grid"}>
-      {articles.map((article) => {
+      {articles.map((article, index) => {
         const { id, cover, gameTitle, summary, publishedAt } = article;
+        const isLeadingImage = variant === "grid" && index === 0;
         return (
           <article className={cover && cover.height > cover.width ? "news-card news-card-portrait" : "news-card"} key={id}>
             {cover && (
               <div className="news-card-media">
-                <Image className="news-card-cover" src={cover.url} width={cover.width} height={cover.height} alt="" unoptimized />
+                <Image
+                  className="news-card-cover" src={cover.url} width={cover.width} height={cover.height} alt="" unoptimized
+                  loading={isLeadingImage ? "eager" : "lazy"} fetchPriority={isLeadingImage ? "high" : undefined}
+                />
               </div>
             )}
             <div className="news-card-copy">
