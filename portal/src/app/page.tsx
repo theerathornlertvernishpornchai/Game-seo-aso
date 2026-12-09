@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { NewsGrid } from "@/components/news-grid";
-import { formatNewsDate, getGameNews } from "@/lib/news";
+import { formatNewsDate, getArticlePageTitle, getGameNews } from "@/lib/news";
 import { siteDescription, siteName, siteUrl, socialImage } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export default async function Home() {
               )}
               <div className="lead-copy">
                 <p className="lead-label">ข่าวเด่น</p>
-                <h2 id="lead-title">{featured.title}</h2>
+                <h2 id="lead-title">{getArticlePageTitle(featured)}</h2>
                 {featured.summary && <p className="lead-summary">{featured.summary}</p>}
                 <div className="lead-footer">
                   <time dateTime={featured.publishedAt}>{formatNewsDate(featured.publishedAt)}</time>

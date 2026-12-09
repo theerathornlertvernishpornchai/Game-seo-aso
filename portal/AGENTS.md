@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Galaxsys frontend and SEO
+
+- Use `frontend-app-builder` to develop visual concepts for significant redesigns, and `frontend-design` to refine the typography, spacing, and visual hierarchy. Use actual Thai headlines and game screenshots to judge desktop and mobile layouts. Keep portrait game screenshots legible and use SVG icons for navigation.
+- Keep the main journey focused on reading news. Game demos open from the relevant articles, and the homepage does not show a game catalog.
+- Use `web-design-guidelines` to review responsive behavior, keyboard navigation, focus, and contrast after frontend changes.
+- Use `seo-audit` for SEO work. Check canonical URLs, titles, `NewsArticle` markup, and whether published articles appear in the sitemap. Treat Search Console data and live crawl checks as separate evidence.

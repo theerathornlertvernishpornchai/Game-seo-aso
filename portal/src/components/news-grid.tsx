@@ -1,31 +1,34 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@/components/icons";
-import { formatNewsDate, type NewsArticle } from "@/lib/news";
+import { formatNewsDate, getArticlePageTitle, type NewsArticle } from "@/lib/news";
 
 export function NewsGrid({ articles, variant = "grid" }: { articles: readonly NewsArticle[]; variant?: "grid" | "rail" }) {
   const Heading = variant === "rail" ? "h3" : "h2";
   return (
     <div className={variant === "rail" ? "news-rail" : "news-grid"}>
-      {articles.map(({ id, cover, gameTitle, title, summary, publishedAt }) => (
-        <article className={cover && cover.height > cover.width ? "news-card news-card-portrait" : "news-card"} key={id}>
-          {cover && (
-            <div className="news-card-media">
-              <Image className="news-card-cover" src={cover.url} width={cover.width} height={cover.height} alt="" unoptimized />
+      {articles.map((article) => {
+        const { id, cover, gameTitle, summary, publishedAt } = article;
+        return (
+          <article className={cover && cover.height > cover.width ? "news-card news-card-portrait" : "news-card"} key={id}>
+            {cover && (
+              <div className="news-card-media">
+                <Image className="news-card-cover" src={cover.url} width={cover.width} height={cover.height} alt="" unoptimized />
+              </div>
+            )}
+            <div className="news-card-copy">
+              <Heading id={`headline-${id}`}>{getArticlePageTitle(article)}</Heading>
+              <p className="news-category"><span>{gameTitle}</span><time dateTime={publishedAt}>{formatNewsDate(publishedAt)}</time></p>
+              {variant === "grid" && summary && <p className="news-card-summary">{summary}</p>}
+              <div className="news-card-action">
+                <Link className="news-more" href={`/news/${id}`} aria-labelledby={`read-${id} headline-${id}`}>
+                  <span id={`read-${id}`}>อ่านข่าว</span> <Icon name="forward" />
+                </Link>
+              </div>
             </div>
-          )}
-          <div className="news-card-copy">
-            <p className="news-category"><span>{gameTitle}</span><time dateTime={publishedAt}>{formatNewsDate(publishedAt)}</time></p>
-            <Heading id={`headline-${id}`}>{title}</Heading>
-            {variant === "grid" && summary && <p>{summary}</p>}
-            <div className="news-card-action">
-              <Link className="news-more" href={`/news/${id}`} aria-labelledby={`read-${id} headline-${id}`}>
-                <span id={`read-${id}`}>อ่านข่าว</span> <Icon name="forward" />
-              </Link>
-            </div>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   );
 }

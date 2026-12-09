@@ -7,6 +7,7 @@ type NewsSource = { name: string; url: string };
 export type NewsArticle = {
   id: number;
   title: string;
+  seoTitle: string | null;
   summary: string;
   body: string;
   publishedAt: string;
@@ -22,6 +23,30 @@ type NewsPage = { articles: NewsArticle[]; nextCursor: string | null };
 export const formatNewsDate = (date: string) => new Intl.DateTimeFormat("th-TH", {
   dateStyle: "long", timeZone: "Asia/Bangkok",
 }).format(new Date(date));
+
+const thaiWords = new Intl.Segmenter("th", { granularity: "word" });
+const editorialPageTitles = new Map<number, string>([
+  [78, "ไก่ลุยตลาด เกมไก่วิ่งข้ามถนนหน้าตลาด"],
+  [79, "Town Drop เกม Tower Rush วางชั้นอาคารซ้อนสูง"],
+]);
+
+export function getArticlePageTitle(article: Pick<NewsArticle, "id" | "title" | "seoTitle">) {
+  const original = article.title.trim().replace(/\s+/g, " ");
+  const withoutLegacyBrand = original.replace(/^PLAYROOM\s+เปิดให้ลองเล่น\s+/i, "");
+  return conciseNewsText(article.seoTitle || editorialPageTitles.get(article.id) || withoutLegacyBrand || original, 63);
+}
+
+export function conciseNewsText(value: string, preferredLength: number) {
+  const text = value.trim().replace(/\s+/g, " ");
+  if (text.length <= preferredLength) return text;
+  let shortened = "";
+  for (const { index, segment, isWordLike } of thaiWords.segment(text)) {
+    const end = index + segment.length;
+    if (end > preferredLength) break;
+    if (isWordLike || /[”’)]/.test(segment)) shortened = text.slice(0, end);
+  }
+  return shortened || text;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -64,6 +89,7 @@ function parseArticle(value: unknown): NewsArticle | null {
 
   return {
     id, title, body, publishedAt,
+    seoTitle: typeof value.seo_title === "string" ? value.seo_title.trim().replace(/\s+/g, " ") || null : null,
     updatedAt: typeof value.updated_at === "string" && Number.isFinite(Date.parse(value.updated_at)) ? value.updated_at : publishedAt,
     summary: typeof summary === "string" ? summary : "",
     gameSlug: game.slug,

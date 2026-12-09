@@ -30,8 +30,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <BrandMark /><span>{siteName}</span>
           </Link>
           <nav className="site-nav" aria-label="เมนูหลัก">
-            <Link href="/">หน้าแรก</Link>
-            <Link href="/news">ข่าวเกม <Icon name="forward" /></Link>
+            <Link className="nav-home" href="/">หน้าแรก</Link>
+            <Link className="nav-news" href="/news">ข่าวเกม <Icon name="forward" /></Link>
           </nav>
         </header>
         {children}

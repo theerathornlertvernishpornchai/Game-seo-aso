@@ -4,8 +4,9 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
+import { NewsGrid } from "@/components/news-grid";
 import { getGame, installedGamePath } from "@/lib/games";
-import { formatNewsDate, getNewsArticle } from "@/lib/news";
+import { conciseNewsText, formatNewsDate, getArticlePageTitle, getGameNews, getNewsArticle } from "@/lib/news";
 import { siteName, siteUrl, socialImage } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -22,23 +23,25 @@ async function loadArticle({ params }: PageProps) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const article = await loadArticle({ params });
   const url = `/news/${article.id}`;
-  const description = article.summary || article.body.replace(/\s+/g, " ").slice(0, 160);
+  const description = conciseNewsText(article.summary.trim() || article.body, 155);
   const cover = article.cover ?? socialImage;
+  const title = getArticlePageTitle(article);
   return {
-    title: article.title,
+    title,
     description,
     alternates: { canonical: url },
     openGraph: {
-      type: "article", title: article.title, description, url, siteName, locale: "th_TH",
+      type: "article", title, description, url, siteName, locale: "th_TH",
       publishedTime: article.publishedAt, modifiedTime: article.updatedAt, images: [cover],
     },
-    twitter: { card: "summary_large_image", title: article.title, description, images: [cover.url] },
+    twitter: { card: "summary_large_image", title, description, images: [cover.url] },
   };
 }
 
 export default async function NewsArticlePage({ params }: PageProps) {
   const article = await loadArticle({ params });
-  const game = await getGame(article.gameSlug);
+  const [game, news] = await Promise.all([getGame(article.gameSlug), getGameNews({ limit: 3 })]);
+  const otherNews = news?.articles.filter(({ id }) => id !== article.id).slice(0, 2) ?? [];
   const ready = game && Boolean(installedGamePath(game));
   const url = `${siteUrl}/news/${article.id}`;
 
@@ -95,6 +98,12 @@ export default async function NewsArticlePage({ params }: PageProps) {
           </section>
         )}
       </article>
+      {otherNews.length > 0 && (
+        <section className="article-more" aria-labelledby="other-news-title">
+          <h2 id="other-news-title">ข่าวเกมอื่น ๆ</h2>
+          <NewsGrid articles={otherNews} variant="rail" />
+        </section>
+      )}
     </main>
   );
 }
